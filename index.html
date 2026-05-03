@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Currency Wallet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💱</text></svg>">
+</head>
+<body>
+  <canvas id="threeCanvas" aria-hidden="true"></canvas>
+
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">
+          <i class="fa-solid fa-layer-group"></i>
+        </div>
+        <div>
+          <p>Smart Currency</p>
+          <h1>Wallet</h1>
+        </div>
+      </div>
+
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark and light mode">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+    </header>
+
+    <section class="hero-grid">
+      <aside class="hero-card glass-card">
+        <div>
+          <p class="eyebrow">Smart Currency Wallet</p>
+          <h2>Premium money control for global travel.</h2>
+          <p class="hero-subtitle">Live rates, wallet balances, history, and market insights in a polished finance dashboard.</p>
+        </div>
+        <div class="hero-metrics">
+          <div>
+            <span>Live API</span>
+            <strong id="apiHealth">Ready</strong>
+          </div>
+          <div>
+            <span>History</span>
+            <strong id="historyCount">0</strong>
+          </div>
+          <div>
+            <span>Wallet</span>
+            <strong id="walletCount">0</strong>
+          </div>
+        </div>
+        <div class="hero-orbit" aria-hidden="true">
+          <span>₹</span>
+          <span>$</span>
+          <span>€</span>
+        </div>
+      </aside>
+
+      <section class="main-card glass-card" id="tiltCard">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Real-time exchange</p>
+            <h3>Convert with live market rates</h3>
+          </div>
+          <div class="live-pill">
+            <span></span>
+            Live
+          </div>
+        </div>
+
+        <form class="converter-form" id="converterForm">
+          <label class="field-label" for="amount">Amount</label>
+          <div class="amount-box">
+            <span id="fromSymbol">$</span>
+            <input type="number" id="amount" min="0" step="0.01" value="100" placeholder="Enter amount" onfocus="this.select()">
+          </div>
+
+          <div class="currency-row">
+            <div class="field-group">
+              <label class="field-label" for="fromCurrency">From</label>
+              <select id="fromCurrency"></select>
+            </div>
+
+            <button class="icon-button swap-button" id="swapButton" type="button" aria-label="Swap currencies">
+              <i class="fa-solid fa-arrow-right-arrow-left"></i>
+            </button>
+
+            <div class="field-group">
+              <label class="field-label">To (Select Multiple)</label>
+              <div class="custom-multi-select" id="multiSelectContainer">
+                <div class="select-box" id="selectBox">
+                  <span id="selectedCurrenciesText">Select...</span>
+                  <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <div class="options-container" id="optionsContainer">
+                  <!-- Options populated via JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <button type="submit" class="primary-action convert-submit" id="convertBtn" style="width: 100%; margin-top: 8px;">
+            <i class="fa-solid fa-bolt"></i>
+            Convert Now
+          </button>
+        </form>
+
+        <div class="status-message" id="statusText">
+          <span class="loader"></span>
+          <span id="statusMessageText">Preparing converter...</span>
+        </div>
+
+        <!-- Middle section: Results -->
+        <div id="resultsContainer" class="results-container">
+          <!-- Results dynamically spawned here -->
+        </div>
+
+        <!-- Bottom section: Graph -->
+        <div class="panel-heading" style="margin-top: 40px;" id="graphSection">
+          <div>
+            <p class="eyebrow">Analytics</p>
+            <h3>6-Month Currency Trend</h3>
+          </div>
+          <button class="secondary-action" id="refreshChartButton" type="button">
+            <i class="fa-solid fa-rotate"></i>
+            Refresh
+          </button>
+        </div>
+
+        <div class="chart-card compact-chart">
+          <div class="chart-header">
+            <div>
+              <span>Historical Trend</span>
+              <strong id="chartUpdateTimestamp">Last updated: -</strong>
+            </div>
+            <i class="fa-solid fa-wave-square"></i>
+          </div>
+          <canvas id="rateChart"></canvas>
+        </div>
+        <p class="chart-note" id="chartNote">Convert currencies to load historical trends.</p>
+
+        <hr class="section-divider" />
+
+        <!-- History Section -->
+        <div class="panel-heading" style="margin-top: 40px;">
+          <div>
+            <p class="eyebrow">Saved activity</p>
+            <h3>Conversion history</h3>
+          </div>
+          <button class="secondary-action" id="clearHistoryButton" type="button">
+            <i class="fa-solid fa-trash"></i>
+            Clear
+          </button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date & Time</th>
+                <th>Amount</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+        <p class="empty-state" id="historyEmpty">No conversions yet.</p>
+
+        <hr class="section-divider" />
+
+        <!-- Wallet Section -->
+        <div class="panel-heading" style="margin-top: 40px;">
+          <div>
+            <p class="eyebrow">Travel wallet</p>
+            <h3>Saved balances</h3>
+          </div>
+          <button class="secondary-action" id="resetWalletButton" type="button">
+            <i class="fa-solid fa-rotate-left"></i>
+            Reset
+          </button>
+        </div>
+
+        <div class="wallet-total" style="margin-bottom: 16px;">
+          <span>Total currencies saved</span>
+          <strong id="walletTotal">0</strong>
+        </div>
+
+        <div class="wallet-actions" style="display: flex; gap: 12px; margin-bottom: 24px;">
+          <button class="primary-action" id="addMoneyBtn" type="button" style="flex: 1; padding: 16px;">
+            <i class="fa-solid fa-plus-circle"></i>
+            Add Money
+          </button>
+          <button class="primary-action" id="payUpiBtn" type="button" style="flex: 1; padding: 16px; background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);">
+            <i class="fa-solid fa-qrcode"></i>
+            Pay (UPI)
+          </button>
+        </div>
+
+        <div class="wallet-list" id="walletList"></div>
+        <p class="empty-state" id="walletEmpty">Your wallet is empty.</p>
+      </section>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
